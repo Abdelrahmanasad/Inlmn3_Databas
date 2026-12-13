@@ -21,8 +21,26 @@ create table workout_class
         foreign key (instructor_id) references instructor (id)
 );
 
+create table member
+(
+    id    int auto_increment primary key,
+    name  varchar(100) not null,
+    email varchar(150) not null unique
+);
+
+create table booking
+(
+    member_id        int not null,
+    workout_class_id int not null,
+    primary key (member_id, workout_class_id),
+    constraint fk_booking_member
+        foreign key (member_id) references member (id),
+    constraint fk_booking_workout_class
+        foreign key (workout_class_id) references workout_class (id)
+);
+
 insert into instructor (name, phone)
-VALUES ('Kalle Anka', '070-111 11 11'),
+values ('Kalle Anka', '070-111 11 11'),
        ('Nalle Puh', '070-222 22 22'),
        ('Scooby Doo', '070-333 33 33');
 
@@ -32,29 +50,24 @@ values ('Spinning', 'Monday', '17:30:00', 20, 1),
        ('Bodypump', 'Wednesday', '18:00:00', 25, 1),
        ('Crossfit', 'Friday', '16:30:00', 12, 2);
 
-select * from workout_class
-where weekday = 'Monday'
-order by start_time asc;
+insert into member (name, email)
+values ('Kajsa Anka', 'kajsa.anka@example.com'),
+       ('Nasse', 'nasse@example.com'),
+       ('Shaggy Rogers', 'shaggy.rogers@example.com');
 
-select wc.name as pass,
+insert into booking (member_id, workout_class_id)
+values (1, 1),
+       (1, 2),
+       (1, 3),
+       (2, 1),
+       (2, 4),
+       (3, 2);
+
+select wc.id,
+       wc.name as workout_class,
        wc.weekday,
-       wc.start_time,
-       wc.max_spots,
-       i.name as instructor
+       count(b.member_id) as booking_count
 from workout_class wc
-         join instructor i on wc.instructor_id = i.id
+         left join booking b on wc.id = b.workout_class_id
+group by wc.id, wc.name, wc.weekday
 order by wc.id;
-
-
-select i.id,
-       i.name as instruktor,
-       count(wc.id) as antal_pass
-from instructor i
-         left join workout_class wc on i.id = wc.instructor_id
-group by i.id, i.name;
-
-
-select i.id, i.name, i.phone
-from instructor i
-         left join workout_class wc on i.id = wc.instructor_id
-where wc.id is null;

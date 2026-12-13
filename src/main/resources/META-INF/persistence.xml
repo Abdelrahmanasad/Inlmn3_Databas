@@ -7,6 +7,7 @@
     <persistence-unit name="gymPU" transaction-type="RESOURCE_LOCAL">
         <class>org.example.Instructor</class>
         <class>org.example.WorkoutClass</class>
+        <class>org.example.Member</class>
 
         <properties>
 

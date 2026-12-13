@@ -2,6 +2,8 @@ package org.example;
 
 import jakarta.persistence.*;
 import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "workout_class")
@@ -27,10 +29,11 @@ public class WorkoutClass {
     @JoinColumn(name = "instructor_id", nullable = false)
     private Instructor instructor;
 
+    @ManyToMany(mappedBy = "workoutClasses")
+    private Set<Member> members = new HashSet<>();
 
     public WorkoutClass() {
     }
-
 
     public WorkoutClass(String name, String weekday, LocalTime startTime, Integer maxSpots, Instructor instructor) {
         this.name = name;
@@ -40,7 +43,6 @@ public class WorkoutClass {
         this.instructor = instructor;
     }
 
-    // Getters och setters
     public Integer getId() {
         return id;
     }
@@ -87,6 +89,14 @@ public class WorkoutClass {
 
     public void setInstructor(Instructor instructor) {
         this.instructor = instructor;
+    }
+
+    public Set<Member> getMembers() {
+        return members;
+    }
+
+    public void setMembers(Set<Member> members) {
+        this.members = members;
     }
 
     @Override

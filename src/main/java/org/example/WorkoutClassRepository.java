@@ -12,7 +12,6 @@ public class WorkoutClassRepository {
         this.emf = emf;
     }
 
-    // Hjälpmetod: Hämta en instruktör på id (behövs när vi skapar ett nytt pass)
     public Instructor findInstructorById(int id) {
         EntityManager em = emf.createEntityManager();
         try {
@@ -21,7 +20,6 @@ public class WorkoutClassRepository {
             em.close();
         }
     }
-
 
     public WorkoutClass create(WorkoutClass wc) {
         EntityManager em = emf.createEntityManager();
@@ -40,7 +38,6 @@ public class WorkoutClassRepository {
         }
     }
 
-
     public WorkoutClass findById(int id) {
         EntityManager em = emf.createEntityManager();
         try {
@@ -49,7 +46,6 @@ public class WorkoutClassRepository {
             em.close();
         }
     }
-
 
     public List<WorkoutClass> findAll() {
         EntityManager em = emf.createEntityManager();
@@ -60,7 +56,6 @@ public class WorkoutClassRepository {
             em.close();
         }
     }
-
 
     public WorkoutClass update(int id, int newMaxSpots) {
         EntityManager em = emf.createEntityManager();
@@ -81,7 +76,6 @@ public class WorkoutClassRepository {
             em.close();
         }
     }
-
 
     public boolean delete(int id) {
         EntityManager em = emf.createEntityManager();
@@ -105,7 +99,6 @@ public class WorkoutClassRepository {
         }
     }
 
-
     public List<WorkoutClass> findByWeekday(String weekday) {
         EntityManager em = emf.createEntityManager();
         try {
@@ -114,6 +107,51 @@ public class WorkoutClassRepository {
                             WorkoutClass.class)
                     .setParameter("weekday", weekday)
                     .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Member> findAllMembers() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            return em.createQuery(
+                            "select distinct m from Member m left join fetch m.workoutClasses order by m.id",
+                            Member.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Member findMemberWithClassesById(int memberId) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            return em.createQuery(
+                            "select m from Member m left join fetch m.workoutClasses where m.id = :id",
+                            Member.class)
+                    .setParameter("id", memberId)
+                    .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public void bookMemberToClass(int memberId, int workoutClassId) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Member member = em.find(Member.class, memberId);
+            WorkoutClass workoutClass = em.find(WorkoutClass.class, workoutClassId);
+            if (member != null && workoutClass != null) {
+                member.bookWorkoutClass(workoutClass);
+            }
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
         } finally {
             em.close();
         }
